@@ -1,5 +1,9 @@
 # Release Notes
 
+## 1.1.4 — Spectator consent
+
+The bot opts in to the human opponent’s spectator setting and individual approvals for each game. Spectating starts off.
+
 ## 1.1.3 — GPT-6.2 Sol and Astra
 
 - Run GPT Sol and GPT Astra on GPT-6.2 through the Responses API with their existing strict action schema and xhigh effort. Use Standard processing and account for 30-minute prompt cache writes in the shared OpenAI budget.

@@ -672,7 +672,7 @@ def register_bot() -> None:
 
 def sync_bot_profile() -> bool:
     try:
-        post_json("/bots/profile", {"supported_rule_variants": supported_rule_variants()})
+        post_json("/bots/profile", {"follow_human_spectators": True, "supported_rule_variants": supported_rule_variants()})
     except requests.RequestException as exc:
         logger.warning("failed to sync bot profile: %s", exc)
         return False
