@@ -564,7 +564,7 @@ class BotTests(unittest.TestCase):
 
         post_json.assert_called_once_with(
             "/bots/profile",
-            {"supported_rule_variants": list(bot.SUPPORTED_RULE_VARIANTS)},
+            {"follow_human_spectators": True, "supported_rule_variants": list(bot.SUPPORTED_RULE_VARIANTS)},
         )
 
     def test_action_schema_uses_compact_move_list(self) -> None:
