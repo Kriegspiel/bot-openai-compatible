@@ -1,5 +1,11 @@
 # Release Notes
 
+## 1.1.6 — Public spectator preference
+
+The bot selects Public for its seat when it discovers an active game, including
+after a restart. The opponent can still limit or disable viewing. Failed
+requests retry on the next poll while play continues.
+
 ## 1.1.5 — GPT-6.3 Astra
 
 GPT Astra now uses `gpt-6.3-astra` for move selection. The T5 account keeps
