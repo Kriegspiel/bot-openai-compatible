@@ -1,5 +1,11 @@
 # Release Notes
 
+## 1.1.5 — GPT-6.3 Astra
+
+GPT Astra now uses `gpt-6.3-astra` for move selection. The T5 account keeps
+its xhigh reasoning, strict Responses action tool, Standard processing,
+30-minute prompt cache and shared OpenAI budget.
+
 ## 1.1.4 — Spectator consent
 
 The bot opts in to the human opponent’s spectator setting and individual approvals for each game. Spectating starts off.

@@ -678,13 +678,14 @@ class BotTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {}, clear=True):
             bot.load_env_file(bot.BASE_DIR / "instances/gpt-astra.env.example")
             with mock.patch.object(bot, "report_model_usage") as report:
-                bot.log_llm_usage(game_id="fixture", model="gpt-6.2-astra", payload={"usage": usage})
+                bot.log_llm_usage(game_id="fixture", model="gpt-6.3-astra", payload={"usage": usage})
+        self.assertEqual(report.call_args.args[0]["model"], "gpt-6.3-astra")
         self.assertEqual(report.call_args.args[0]["cache_creation_input_tokens"], 1000)
         self.assertAlmostEqual(report.call_args.args[0]["cost_usd"], 0.0302)
         self.assertNotIn("cache_write_input_tokens", report.call_args.args[0])
 
     def test_astra_reservation_covers_writes_and_settlement_charges_actual_usage(self) -> None:
-        payload = {"model": "gpt-6.2-astra", "input": "x" * 5000, "max_output_tokens": 32768}
+        payload = {"model": "gpt-6.3-astra", "input": "x" * 5000, "max_output_tokens": 32768}
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.dict(os.environ, {}, clear=True):
                 bot.load_env_file(bot.BASE_DIR / "instances/gpt-astra.env.example")
@@ -1365,7 +1366,7 @@ class BotTests(unittest.TestCase):
             ("gpt56-luna", "gpt-6-luna", "T2", "responses", "xhigh", 32768),
             ("gpt56-sol", "gpt-6.2-sol", "T4", "responses", "xhigh", 32768),
             ("gpt56-terra", "gpt-6.1-terra", "T3", "responses", "xhigh", 32768),
-            ("gpt-astra", "gpt-6.2-astra", "T5", "responses", "xhigh", 32768),
+            ("gpt-astra", "gpt-6.3-astra", "T5", "responses", "xhigh", 32768),
             ("muse-glimmer", "meta/muse-glimmer-30b", "T2", "chat_completions", "xhigh", 16384),
             ("muse-spark", "meta/muse-spark-1.3", "T3", "chat_completions", "xhigh", 65536),
             ("grok45", "x-ai/grok-4.7", "T4", "chat_completions", "xhigh", 32768),
@@ -1423,6 +1424,17 @@ class BotTests(unittest.TestCase):
                     if instance != "qwen36-flash":
                         self.assertTrue(payload["tools"][0]["function"]["strict"])
                 self.assertEqual(bot.normalize_ranked_decisions(bot.parse_model_decision(result), state), [{"action": "move", "uci": "e2e4"}])
+
+    def test_astra_62_rollback_keeps_standard_cache_pricing(self) -> None:
+        with mock.patch.dict(os.environ, {"LLM_MODEL": "gpt-6.2-astra"}, clear=True):
+            bot.load_env_file(bot.BASE_DIR / "instances/gpt-astra.env.example")
+            with mock.patch.object(bot, "post_llm_request") as post:
+                bot.call_llm(system_prompt="system", user_prompt="turn")
+        endpoint, payload = post.call_args.args
+        self.assertEqual(endpoint, "responses")
+        self.assertEqual(payload["model"], "gpt-6.2-astra")
+        self.assertEqual(payload["service_tier"], "default")
+        self.assertEqual(payload["prompt_cache_options"], {"ttl": "30m"})
 
     def test_standard_spark_automatic_tools_parse_validated_actions_on_both_wire_apis(self) -> None:
         state = {"possible_actions": ["move"], "allowed_moves": ["e2e4"]}
